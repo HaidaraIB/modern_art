@@ -135,6 +135,9 @@ $allEquipments = $stmtAllEq->fetchAll();
 $stmtPhotographers = $pdo->query("SELECT id, name FROM photographers WHERE status='نشط' ORDER BY name ASC");
 $photographers = $stmtPhotographers->fetchAll();
 
+$stmtOrdersList = $pdo->query("SELECT id, order_number, client_name FROM orders ORDER BY id DESC");
+$ordersList = $stmtOrdersList->fetchAll();
+
 $sqlHistory = "
     SELECT eh.id, e.name, e.serial_number, o.order_number, 
            u.name AS user_name, 
@@ -308,8 +311,15 @@ $historyRecords = $stmtHistory->fetchAll();
         <form method="post" novalidate id="checkoutForm">
             <div class="mb-3">
                 <label for="order_number" class="form-label">رقم الأوردر</label>
-                <input type="text" id="order_number" name="order_number" required class="form-control" placeholder="مثال: ORD-12345" autocomplete="off" />
-                <div class="form-text">عند إدخال رقم الأوردر سيتم جلب بيانات المصور والمعدات تلقائياً</div>
+                <select id="order_number" name="order_number" required class="form-select">
+                    <option value="">— اختر رقم الأوردر —</option>
+                    <?php foreach ($ordersList as $ord): ?>
+                    <option value="<?= e($ord['order_number']) ?>">
+                        <?= e($ord['order_number']) ?><?= $ord['client_name'] !== '' && $ord['client_name'] !== null ? ' — ' . e($ord['client_name']) : '' ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="form-text">اختر الأوردر لجلب المصور والمعدات المرتبطة به تلقائياً.</div>
             </div>
 
             <div class="mb-3">
@@ -321,7 +331,7 @@ $historyRecords = $stmtHistory->fetchAll();
                     </option>
                     <?php endforeach; ?>
                 </select>
-                <div class="form-text">اختر المعدات المراد تسليمها، أو أدخل رقم الأوردر لجلب المعدات المختارة تلقائياً.</div>
+                <div class="form-text">يمكن تعديل اختيار المعدات بعد اختيار الأوردر، أو اختيارها يدوياً.</div>
             </div>
 
             <div class="mb-3">
@@ -403,7 +413,7 @@ $historyRecords = $stmtHistory->fetchAll();
 </div>
 
 <script>
-const orderInput = document.getElementById('order_number');
+const orderSelect = document.getElementById('order_number');
 const equipmentSelect = document.getElementById('equipment_ids');
 const photographerSelect = document.getElementById('user_id');
 const equipmentPhotosSections = document.getElementById('equipment-photos-sections');
@@ -574,25 +584,26 @@ checkoutForm.addEventListener('submit', e => {
     });
 });
 
-// جلب بيانات الأوردر عند الإدخال تلقائياً
-orderInput.addEventListener('blur', async () => {
-    const orderNumber = orderInput.value.trim();
+// جلب بيانات الأوردر عند الاختيار من القائمة
+orderSelect.addEventListener('change', async () => {
+    const orderNumber = orderSelect.value.trim();
     if (!orderNumber) return;
-    
+
     try {
         const response = await fetch(`checkout.php?get_order_data=1&order_number=${encodeURIComponent(orderNumber)}`);
         const data = await response.json();
 
-        if (data && data.photographer_id) {
-            photographerSelect.value = data.photographer_id;
-            // إلغاء تحديد كل المعدات أولاً
+        if (data && Object.keys(data).length > 0) {
+            if (data.photographer_id) {
+                photographerSelect.value = data.photographer_id;
+            }
             Array.from(equipmentSelect.options).forEach(option => {
                 option.selected = false;
             });
             if (data.equipment_ids) {
-                const ids = data.equipment_ids.split(',');
+                const ids = String(data.equipment_ids).split(',');
                 ids.forEach(id => {
-                    const option = equipmentSelect.querySelector(`option[value="${id}"]`);
+                    const option = equipmentSelect.querySelector(`option[value="${id.trim()}"]`);
                     if (option) option.selected = true;
                 });
             }

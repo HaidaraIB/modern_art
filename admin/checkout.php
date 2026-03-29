@@ -114,6 +114,9 @@ $allEquipments = $stmtAllEq->fetchAll();
 $stmtPhotographers = $pdo->query("SELECT id, name FROM photographers WHERE status='نشط' ORDER BY name ASC");
 $photographers = $stmtPhotographers->fetchAll();
 
+$stmtOrdersList = $pdo->query("SELECT id, order_number, client_name FROM orders ORDER BY id DESC");
+$ordersList = $stmtOrdersList->fetchAll();
+
 // جلب سجل الاستلامات (آخر 20 عملية)
 $sqlHistory = "
     SELECT eh.id, e.name, e.serial_number, o.order_number, 
@@ -141,6 +144,7 @@ $historyRecords = $stmtHistory->fetchAll();
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+<link href="css/app-navbar.css" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <script src="https://unpkg.com/html5-qrcode"></script>
 
@@ -226,64 +230,14 @@ $historyRecords = $stmtHistory->fetchAll();
         border-color: #e6b800;
         color: black;
     }
-    .navbar {
-        background: white !important;
-    }
-    .navbar .btn-outline-danger {
-        color: black !important;
-        border-color: black !important;
-    }
-    .navbar .btn-outline-danger:hover {
-        background-color: black !important;
-        color: white !important;
-    }
-    .navbar-brand {
-        padding: 0;
-    }
-    .navbar-brand img {
-        height: 60px;
-        max-width: 250px;
-        object-fit: contain;
-    }
-    .navbar-nav .nav-link i {
-        color: #f9cb08;
-        font-size: 1.3rem;
-    }
-    .navbar-toggler {
-        border-color: black;
-    }
-    .navbar-toggler-icon {
-        filter: invert(1);
-    }
 </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-light">
-  <div class="container-fluid">
-      <a class="navbar-brand text-dark fw-bold" href="dashboard.php">
-          <img src="../assets/logo.png" alt="شعار الجهاز" />
-      </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" 
-        aria-controls="navbarNav" aria-expanded="false" aria-label="تبديل التنقل">
-          <span class="navbar-toggler-icon"></span>
-      </button>
-      <div class="collapse navbar-collapse" id="navbarNav">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-          <li class="nav-item"><a class="nav-link" href="dashboard.php"><i class='bx bx-bar-chart-alt'></i> لوحة التحكم</a></li>
-          <li class="nav-item"><a class="nav-link" href="equipment.php"><i class='bx bx-cube'></i> إدارة المعدات</a></li>
-          <li class="nav-item"><a class="nav-link" href="orders.php"><i class='bx bx-file'></i> الأوردرات</a></li>
-          <li class="nav-item"><a class="nav-link" href="users.php"><i class='bx bx-user'></i> المصورون والمستخدمون</a></li>
-          <li class="nav-item"><a class="nav-link" href="reports.php"><i class='bx bx-notepad'></i> التقارير</a></li>
-          <li class="nav-item"><a class="nav-link" href="notifications.php"><i class='bx bx-bell'></i> التنبيهات</a></li>
-          <li class="nav-item"><a class="nav-link" href="checkin.php"><i class='bx bx-log-in'></i> إرجاع المعدات</a></li>
-          <li class="nav-item"><a class="nav-link active" href="checkout.php"><i class='bx bx-log-out'></i> تسليم المعدات</a></li>
-        </ul>
-        <span class="navbar-text me-3">مرحبا، <?= $userName ?></span>
-        <a href="../logout.php" class="btn btn-outline-danger"><i class='bx bx-power-off'></i> تسجيل خروج</a>
-      </div>
-  </div>
-</nav>
+<?php
+$navbarActive = 'checkout';
+require __DIR__ . '/includes/app_navbar.php';
+?>
 
 <div class="container mt-4">
     <h1>شاشة استلام/تسليم المعدات</h1>
@@ -298,7 +252,15 @@ $historyRecords = $stmtHistory->fetchAll();
         <form method="post" novalidate id="checkoutForm">
             <div class="mb-3">
                 <label for="order_number" class="form-label">رقم الأوردر</label>
-                <input type="text" id="order_number" name="order_number" required class="form-control" placeholder="مثال: ORD-12345" autocomplete="off" />
+                <select id="order_number" name="order_number" required class="form-select">
+                    <option value="">— اختر رقم الأوردر —</option>
+                    <?php foreach ($ordersList as $ord): ?>
+                    <option value="<?= e($ord['order_number']) ?>">
+                        <?= e($ord['order_number']) ?><?= $ord['client_name'] !== '' && $ord['client_name'] !== null ? ' — ' . e($ord['client_name']) : '' ?>
+                    </option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="form-text">اختر الأوردر لجلب المصور والمعدات المرتبطة به تلقائياً.</div>
             </div>
 
             <div class="mb-3">
@@ -310,7 +272,7 @@ $historyRecords = $stmtHistory->fetchAll();
                     </option>
                     <?php endforeach; ?>
                 </select>
-                <div class="form-text">اختر المعدات المراد تسليمها، أو أدخل رقم الأوردر لجلب المعدات المختارة تلقائياً.</div>
+                <div class="form-text">يمكن تعديل اختيار المعدات بعد اختيار الأوردر، أو اختيارها يدوياً.</div>
             </div>
 
             <div class="mb-3">
@@ -401,7 +363,7 @@ $historyRecords = $stmtHistory->fetchAll();
 <script>
 const startBtn = document.getElementById('start-camera');
 const captureBtn = document.getElementById('capture-photo');
-const orderInput = document.getElementById('order_number');
+const orderSelect = document.getElementById('order_number');
 const equipmentSelect = document.getElementById('equipment_ids');
 const photographerSelect = document.getElementById('user_id');
 const equipmentPhotosSections = document.getElementById('equipment-photos-sections');
@@ -590,12 +552,12 @@ document.getElementById('checkoutForm').addEventListener('submit', function(e) {
     });
 });
 
-// جلب البيانات تلقائياً عند إدخال رقم الأوردر
-orderInput.addEventListener("blur", () => {
-    const orderNum = orderInput.value.trim();
+// جلب البيانات تلقائياً عند اختيار رقم الأوردر
+orderSelect.addEventListener('change', () => {
+    const orderNum = orderSelect.value.trim();
     if (!orderNum) return;
 
-    fetch('/Adaramodat/admin/fetch_order_data.php?order_number=' + encodeURIComponent(orderNum))
+    fetch('fetch_order_data.php?order_number=' + encodeURIComponent(orderNum))
         .then(response => response.json())
         .then(data => {
             if (data.error) {
@@ -605,7 +567,7 @@ orderInput.addEventListener("blur", () => {
             if (data.photographer_id) {
                 photographerSelect.value = data.photographer_id;
             }
-            Array.from(equipmentSelect.options).forEach(option => option.selected = false);
+            Array.from(equipmentSelect.options).forEach(option => { option.selected = false; });
             if (data.equipment_ids && Array.isArray(data.equipment_ids)) {
                 data.equipment_ids.forEach(eid => {
                     const option = equipmentSelect.querySelector(`option[value="${eid}"]`);
@@ -614,7 +576,7 @@ orderInput.addEventListener("blur", () => {
             }
             updateEquipmentSections();
         })
-        .catch(() => alert("تعذر جلب بيانات الأوردر."));
+        .catch(() => alert('تعذر جلب بيانات الأوردر.'));
 });
 
 // تهيئة أولية

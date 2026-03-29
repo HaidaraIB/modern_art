@@ -50,6 +50,7 @@ $baseWebPath = '/Adaramodat/warehouse/return_images/';
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+<link href="css/app-navbar.css" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
 <style>
@@ -124,65 +125,14 @@ $baseWebPath = '/Adaramodat/warehouse/return_images/';
         }
     }
 
-    /* شريط التنقل العلوي كما في admin/dashboard.php */
-    .navbar {
-        background: white !important;
-    }
-    .navbar .btn-outline-danger {
-        color: black !important;
-        border-color: black !important;
-    }
-    .navbar .btn-outline-danger:hover {
-        background-color: black !important;
-        color: white !important;
-    }
-    .navbar-brand {
-        padding: 0;
-    }
-    .navbar-brand img {
-        height: 60px;
-        max-width: 250px;
-        object-fit: contain;
-    }
-    .navbar-nav .nav-link i {
-        color: #f9cb08;
-        font-size: 1.3rem;
-    }
-    .navbar-toggler {
-        border-color: black;
-    }
-    .navbar-toggler-icon {
-        filter: invert(1);
-    }
 </style>
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-light">
-  <div class="container-fluid">
-    <a class="navbar-brand text-dark fw-bold" href="dashboard.php">
-      <img src="../assets/logo.png" alt="شعار الجهاز" />
-    </a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-      aria-controls="navbarNav" aria-expanded="false" aria-label="تبديل التنقل">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item"><a class="nav-link" href="dashboard.php"><i class='bx bx-bar-chart-alt'></i> لوحة التحكم</a></li>
-        <li class="nav-item"><a class="nav-link active" href="equipment.php"><i class='bx bx-cube'></i> إدارة المعدات</a></li>
-        <li class="nav-item"><a class="nav-link" href="orders.php"><i class='bx bx-file'></i> الأوردرات</a></li>
-        <li class="nav-item"><a class="nav-link" href="users.php"><i class='bx bx-user'></i> المصورون والمستخدمون</a></li>
-        <li class="nav-item"><a class="nav-link" href="reports.php"><i class='bx bx-notepad'></i> التقارير</a></li>
-        <li class="nav-item"><a class="nav-link" href="notifications.php"><i class='bx bx-bell'></i> التنبيهات</a></li>
-        <li class="nav-item"><a class="nav-link" href="checkin.php"><i class='bx bx-log-in'></i> إرجاع المعدات</a></li>
-        <li class="nav-item"><a class="nav-link" href="checkout.php"><i class='bx bx-log-out'></i> تسليم المعدات</a></li>
-      </ul>
-      <span class="navbar-text me-3">مرحبا، <?= $userName ?></span>
-      <a href="../logout.php" class="btn btn-outline-danger"><i class='bx bx-power-off'></i> تسجيل خروج</a>
-    </div>
-  </div>
-</nav>
+<?php
+$navbarActive = 'equipment';
+require __DIR__ . '/includes/app_navbar.php';
+?>
 
 <div class="container mt-4">
 

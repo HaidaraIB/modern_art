@@ -240,6 +240,7 @@ if (isset($_GET['success'])) $success = "تمت العملية بنجاح.";
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+<link href="css/app-navbar.css" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
@@ -291,35 +292,6 @@ table th {
     font-weight: 700;
     color: black;
 }
-.navbar {
-    background: white !important;
-}
-.navbar .btn-outline-danger {
-    color: black !important;
-    border-color: black !important;
-}
-.navbar .btn-outline-danger:hover {
-    background-color: black !important;
-    color: white !important;
-}
-.navbar-brand {
-    padding: 0;
-}
-.navbar-brand img {
-    height: 60px;
-    max-width: 250px;
-    object-fit: contain;
-}
-.navbar-nav .nav-link i {
-    color: #f9cb08;
-    font-size: 1.3rem;
-}
-.navbar-toggler {
-    border-color: black;
-}
-.navbar-toggler-icon {
-    filter: invert(1);
-}
 </style>
 
 <script>
@@ -358,29 +330,10 @@ document.addEventListener('DOMContentLoaded', function() {
 </head>
 <body>
 
-<nav class="navbar navbar-expand-lg navbar-light">
-  <div class="container-fluid">
-    <a class="navbar-brand text-dark fw-bold" href="dashboard.php"><img src="../assets/logo.png" alt="شعار الجهاز" /></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-      aria-controls="navbarNav" aria-expanded="false" aria-label="تبديل التنقل">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
-      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <li class="nav-item"><a class="nav-link" href="dashboard.php"><i class='bx bx-bar-chart-alt'></i> لوحة التحكم</a></li>
-        <li class="nav-item"><a class="nav-link active" href="equipment.php"><i class='bx bx-cube'></i> إدارة المعدات</a></li>
-        <li class="nav-item"><a class="nav-link" href="orders.php"><i class='bx bx-file'></i> الأوردرات</a></li>
-        <li class="nav-item"><a class="nav-link" href="users.php"><i class='bx bx-user'></i> المصورون والمستخدمون</a></li>
-        <li class="nav-item"><a class="nav-link" href="reports.php"><i class='bx bx-notepad'></i> التقارير</a></li>
-        <li class="nav-item"><a class="nav-link" href="notifications.php"><i class='bx bx-bell'></i> التنبيهات</a></li>
-        <li class="nav-item"><a class="nav-link" href="checkin.php"><i class='bx bx-log-in'></i> إرجاع المعدات</a></li>
-        <li class="nav-item"><a class="nav-link" href="checkout.php"><i class='bx bx-log-out'></i> تسليم المعدات</a></li>
-      </ul>
-      <span class="navbar-text me-3"><?= $userName ?></span>
-      <a href="../logout.php" class="btn btn-outline-danger"><i class='bx bx-power-off'></i> تسجيل خروج</a>
-    </div>
-  </div>
-</nav>
+<?php
+$navbarActive = 'equipment';
+require __DIR__ . '/includes/app_navbar.php';
+?>
 
 <div class="container mt-4">
 
@@ -393,7 +346,7 @@ document.addEventListener('DOMContentLoaded', function() {
 <?php endif; ?>
 
 <div class="card">
-    <h2><?= $editEquip ? 'تعديل المعدة' : 'إضافة معدات جديدة' ?></h2>
+    <h2><?= $editEquip ? 'تعديل المعدة' : 'إضافة معدة جديدة' ?></h2>
     <form method="post" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="id" value="<?= e($editEquip['id'] ?? '') ?>" />
         <div class="row g-3">
@@ -580,7 +533,7 @@ document.addEventListener('DOMContentLoaded', function() {
     <td><?= e($eq['status']) ?></td>
     <td title="<?= e($eq['notes']) ?>"><?= mb_strlen($eq['notes']) > 30 ? e(mb_substr($eq['notes'], 0, 30)) . '...' : e($eq['notes']) ?></td>
     <td>
-        <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="openQRModal('<?= e($eq['serial_number']) ?>')" title="عرض QR Code">
+        <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="openQRModal('<?= e($eq['serial_number']) ?>')" title="عرض QR والباركود">
             <i class='bx bx-qrcode'></i> عرض QR
         </button>
     </td>
@@ -602,18 +555,26 @@ document.addEventListener('DOMContentLoaded', function() {
 </div>
 </section>
 
-<!-- مودال عرض QR كود -->
+<!-- مودال عرض QR والباركود -->
 <div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content text-center p-4">
           <div class="modal-header border-0">
-              <h5 class="modal-title mx-auto" id="qrModalLabel">عرض QR Code</h5>
+              <h5 class="modal-title mx-auto" id="qrModalLabel">عرض QR Code والباركود</h5>
               <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="إغلاق"></button>
           </div>
           <div class="modal-body">
+              <p class="text-muted small mb-2">رمز QR</p>
               <div id="qrCodeContainer" style="width:250px; height:250px; margin:auto;"></div>
-              <p id="qrCodeText" class="mt-3"></p>
-              <button id="downloadQR" class="btn btn-primary mt-3"><i class='bx bx-download'></i> تحميل QR</button>
+              <p class="text-muted small mt-4 mb-2">الباركود (CODE128)</p>
+              <div class="d-flex justify-content-center overflow-auto py-2">
+                  <canvas id="barcodeCanvas" aria-label="باركود الرقم التسلسلي"></canvas>
+              </div>
+              <p id="qrCodeText" class="mt-3 fw-semibold"></p>
+              <div class="d-flex flex-wrap gap-2 justify-content-center mt-3">
+                  <button type="button" id="downloadQR" class="btn btn-primary"><i class='bx bx-download'></i> تحميل QR</button>
+                  <button type="button" id="downloadBarcode" class="btn btn-outline-primary"><i class='bx bx-barcode'></i> تحميل الباركود</button>
+              </div>
           </div>
       </div>
   </div>
@@ -621,12 +582,38 @@ document.addEventListener('DOMContentLoaded', function() {
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script>
 const qrModal = new bootstrap.Modal(document.getElementById('qrModal'));
 const qrCodeContainer = document.getElementById('qrCodeContainer');
 const qrCodeText = document.getElementById('qrCodeText');
+const barcodeCanvas = document.getElementById('barcodeCanvas');
 const downloadQR = document.getElementById('downloadQR');
+const downloadBarcode = document.getElementById('downloadBarcode');
 let currentQRCode = null;
+
+function renderBarcode(serial) {
+    if (!serial || typeof JsBarcode === 'undefined') return;
+    try {
+        JsBarcode(barcodeCanvas, serial, {
+            format: 'CODE128',
+            width: 2,
+            height: 70,
+            margin: 12,
+            displayValue: true,
+            fontSize: 16,
+            textMargin: 6,
+            background: '#ffffff'
+        });
+    } catch (err) {
+        console.error(err);
+        const ctx = barcodeCanvas.getContext('2d');
+        if (ctx) {
+            ctx.clearRect(0, 0, barcodeCanvas.width, barcodeCanvas.height);
+        }
+        alert('تعذّر إنشاء الباركود لهذا النص. جرّب رقماً تسلسلياً أبسط أو أقصر.');
+    }
+}
 
 function openQRModal(serial) {
     qrCodeText.textContent = serial;
@@ -635,11 +622,16 @@ function openQRModal(serial) {
         text: serial,
         width: 250,
         height: 250,
-        colorDark: "#000000",
-        colorLight: "#ffffff",
+        colorDark: '#000000',
+        colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.H
     });
+    renderBarcode(serial);
     qrModal.show();
+}
+
+function filenameSafeSerial() {
+    return qrCodeText.textContent.replace(/[^a-zA-Z0-9_-]/g, '_');
 }
 
 downloadQR.addEventListener('click', () => {
@@ -651,20 +643,35 @@ downloadQR.addEventListener('click', () => {
         } else {
             const canvas = qrCodeContainer.querySelector('canvas');
             if (canvas) {
-                imgSrc = canvas.toDataURL("image/png");
+                imgSrc = canvas.toDataURL('image/png');
             } else {
                 throw new Error('لم يتم العثور على صورة أو canvas لرمز QR.');
             }
         }
         const link = document.createElement('a');
         link.href = imgSrc;
-        const filenameSafe = qrCodeText.textContent.replace(/[^a-zA-Z0-9_-]/g, "_");
-        link.download = `qr_${filenameSafe}.png`;
+        link.download = `qr_${filenameSafeSerial()}.png`;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
     } catch (e) {
         alert('حدث خطأ أثناء تحميل صورة QR: ' + e.message);
+    }
+});
+
+downloadBarcode.addEventListener('click', () => {
+    try {
+        if (!barcodeCanvas.width || !barcodeCanvas.height) {
+            throw new Error('الباركود غير جاهز.');
+        }
+        const link = document.createElement('a');
+        link.href = barcodeCanvas.toDataURL('image/png');
+        link.download = `barcode_${filenameSafeSerial()}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } catch (e) {
+        alert('حدث خطأ أثناء تحميل الباركود: ' + e.message);
     }
 });
 </script>

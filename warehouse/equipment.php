@@ -288,7 +288,7 @@ table th {
 <?php endif; ?>
 
 <div class="card">
-    <h2><?= $editEquip ? "طلب تعديل المعدة" : "إضافة معدات جديدة" ?></h2>
+    <h2><?= $editEquip ? "طلب تعديل المعدة" : "إضافة معدة جديدة" ?></h2>
     <form method="post" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="id" value="<?= e($editEquip['id'] ?? '') ?>" />
         <div class="row g-3">
