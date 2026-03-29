@@ -1,0 +1,30 @@
+# Local config (contains DB credentials — do not commit)
+config.php
+
+# PHP / server logs
+error_log
+**/error_log
+*.log
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Composer (if added later)
+/vendor/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# SQL dumps with production data out of repo
+*.sql
