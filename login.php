@@ -93,8 +93,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             border-color: #f9cb08;
             box-shadow: 0 0 6px #f9cb08;
         }
-        /* النص في الحقول من اليمين لليسار */
-        input[type="email"], input[type="password"] {
+        /* النص في الحقول من اليمين لليسار (يشمل حقل كلمة المرور عند التبديل إلى نص) */
+        input[type="email"],
+        input[type="password"],
+        .password-wrapper .form-control {
             direction: rtl;
             text-align: right;
         }
@@ -104,6 +106,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             width: 100%;
             font-weight: 600;
             transition: background-color 0.3s ease;
+            color: #000;
+            --bs-btn-color: #000;
+            --bs-btn-hover-color: #000;
+            --bs-btn-active-color: #000;
         }
         .btn-primary:hover {
             background-color: #c4c4c4;
@@ -116,22 +122,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             text-align: center;
             font-weight: bold;
         }
-        /* وضع أيقونة العين في وسط الحقل عمودياً وعلى اليسار */
-.password-wrapper {
-    position: relative;
-    text-align: right;
-}
-
-.toggle-password {
-    position: absolute;
-    top: 50%; /* منتصف ارتفاع الحقل */
-    left: 10px; /* مسافة من اليسار */
-    transform: translateY(-50%); /* تحريك للأعلى نصف ارتفاع الأيقونة للتمركز العمودي */
-    cursor: pointer;
-    color: #777;
-    font-size: 1.2rem;
-    user-select: none;
-}
+        /* غلاف نسبي حول حقل كلمة المرور فقط (بدون التسمية) حتى يُحسب التمركز عمودياً بشكل صحيح */
+        .password-wrapper {
+            position: relative;
+        }
+        .password-wrapper .form-control {
+            padding-left: 2.75rem;
+        }
+        .toggle-password {
+            position: absolute;
+            top: 50%;
+            left: 12px;
+            transform: translateY(-50%);
+            line-height: 1;
+            cursor: pointer;
+            color: #777;
+            font-size: 1.25rem;
+            user-select: none;
+            z-index: 2;
+        }
 
 
     </style>
@@ -142,7 +151,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h2>تسجيل الدخول</h2>
 
         <?php if ($error): ?>
-            <div class="error-msg"><?= e($error) ?></div>
+            <div class="error-msg"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div>
         <?php endif; ?>
 
         <form method="POST" novalidate>
@@ -150,10 +159,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <label for="email" class="form-label">البريد الإلكتروني</label>
                 <input type="email" name="email" id="email" class="form-control" required autocomplete="username" />
             </div>
-            <div class="mb-4 text-start password-wrapper">
+            <div class="mb-4 text-start">
                 <label for="password" class="form-label">كلمة المرور</label>
-                <input type="password" name="password" id="password" class="form-control" required autocomplete="current-password" />
-                <i id="togglePassword" class="bx bx-show toggle-password" title="إظهار/إخفاء كلمة المرور"></i>
+                <div class="password-wrapper">
+                    <input type="password" name="password" id="password" class="form-control" required autocomplete="current-password" />
+                    <i id="togglePassword" class="bx bx-show toggle-password" title="إظهار/إخفاء كلمة المرور" role="button" tabindex="0"></i>
+                </div>
             </div>
             <button type="submit" class="btn btn-primary">دخول</button>
         </form>
