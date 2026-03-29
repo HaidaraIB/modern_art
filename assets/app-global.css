@@ -1,0 +1,42 @@
+/**
+ * مؤشر الماوس — قوائم منسدلة، تنقل، وأزرار عبر التطبيق
+ */
+
+/* قوائم <select> */
+select,
+select.form-select,
+select.form-control {
+    cursor: pointer;
+}
+
+/* تسميات النماذج (النقر يركّز الحقل) */
+label.form-label,
+label.form-check-label {
+    cursor: pointer;
+}
+
+/* شريط التنقل والقوائم */
+.nav-link,
+.dropdown-item,
+.navbar-toggler,
+.list-group-item-action {
+    cursor: pointer;
+}
+
+a.btn {
+    cursor: pointer;
+}
+
+button:not(:disabled) {
+    cursor: pointer;
+}
+
+[role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+}
+
+button:disabled,
+[disabled],
+.form-control:disabled {
+    cursor: not-allowed;
+}

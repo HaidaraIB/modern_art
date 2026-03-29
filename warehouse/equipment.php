@@ -146,6 +146,7 @@ $status_ar = [
 <title>إدارة المعدات - مسؤول المخزن</title>
 
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="../assets/app-global.css" rel="stylesheet" />
 <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 
@@ -355,8 +356,15 @@ table th {
 <section class="mt-4">
     <h2>قائمة المعدات</h2>
     <?php if ($equipments): ?>
+        <div class="mb-3 d-flex flex-wrap gap-2 align-items-center justify-content-between">
+            <div class="input-group" style="max-width: min(100%, 32rem);">
+                <span class="input-group-text bg-white" aria-hidden="true"><i class='bx bx-search'></i></span>
+                <input type="search" id="equipmentListSearch" class="form-control" placeholder="ابحث بالاسم، النوع، الماركة، الرقم التسلسلي، الحالة أو الملاحظات…" autocomplete="off" aria-label="بحث في قائمة المعدات" />
+            </div>
+            <span id="equipmentSearchCount" class="text-muted small"></span>
+        </div>
         <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
+            <table class="table table-striped table-hover align-middle" id="equipmentListTable">
                 <thead>
                 <tr>
                     <th>الصور</th>
@@ -373,7 +381,20 @@ table th {
                 </thead>
                 <tbody>
                 <?php foreach ($equipments as $eq): ?>
-                    <tr>
+                    <?php
+                    $eqSearchBlob = mb_strtolower(
+                        trim(
+                            ($eq['name'] ?? '') . ' ' .
+                            ($eq['type'] ?? '') . ' ' .
+                            ($eq['brand'] ?? '') . ' ' .
+                            ($eq['serial_number'] ?? '') . ' ' .
+                            ($eq['status'] ?? '') . ' ' .
+                            ($eq['notes'] ?? '')
+                        ),
+                        'UTF-8'
+                    );
+                    ?>
+                    <tr data-equipment-search="<?= e($eqSearchBlob) ?>">
                         <td>
                             <?php if(!empty($eq['image']) && file_exists($uploadDir . $eq['image'])): ?>
                                 <img src="../assets/images/<?= e($eq['image']) ?>" alt="صورة المعدة" style="max-height:50px; border-radius:5px;" />
@@ -404,6 +425,7 @@ table th {
                 </tbody>
             </table>
         </div>
+        <p id="equipmentListNoResults" class="text-center text-muted py-3 d-none">لا توجد معدات تطابق البحث.</p>
     <?php else: ?>
         <p class="text-center fs-5 mt-4 text-muted">لا توجد معدات مضافة بعد.</p>
     <?php endif; ?>
@@ -514,6 +536,34 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 });
+
+(function () {
+    const input = document.getElementById('equipmentListSearch');
+    const table = document.getElementById('equipmentListTable');
+    const noResults = document.getElementById('equipmentListNoResults');
+    const countEl = document.getElementById('equipmentSearchCount');
+    if (!input || !table) return;
+    const rows = table.querySelectorAll('tbody tr[data-equipment-search]');
+    const total = rows.length;
+    function filterEquipmentList() {
+        const raw = input.value.trim();
+        const q = raw.toLocaleLowerCase('ar');
+        let visible = 0;
+        rows.forEach((tr) => {
+            const hay = (tr.getAttribute('data-equipment-search') || '').toLocaleLowerCase('ar');
+            const show = !raw || hay.includes(q);
+            tr.classList.toggle('d-none', !show);
+            if (show) visible++;
+        });
+        if (noResults) {
+            noResults.classList.toggle('d-none', !(raw && visible === 0 && total > 0));
+        }
+        if (countEl) {
+            countEl.textContent = raw ? ('عرض ' + visible + ' من ' + total) : '';
+        }
+    }
+    input.addEventListener('input', filterEquipmentList);
+})();
 </script>
 
 </body>
