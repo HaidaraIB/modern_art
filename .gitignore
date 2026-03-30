@@ -38,3 +38,5 @@ dumps/
 !/assets/checkout_photos/.gitkeep
 /warehouse/return_images/*
 !/warehouse/return_images/.gitkeep
+
+*.code-workspace
