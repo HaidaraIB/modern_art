@@ -26,5 +26,15 @@ Desktop.ini
 *.swo
 *~
 
-# SQL dumps with production data out of repo
-*.sql
+# SQL dumps / نسخ محلية (احتفظ بـ database.sql في المستودع إن أردت)
+*_dump.sql
+*_local.sql
+dumps/
+
+# رفع المستخدمين (صور معدات، إثباتات، إرجاع)
+/assets/images/*
+!/assets/images/.gitkeep
+/assets/checkout_photos/*
+!/assets/checkout_photos/.gitkeep
+/warehouse/return_images/*
+!/warehouse/return_images/.gitkeep
