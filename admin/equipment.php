@@ -520,10 +520,21 @@ require __DIR__ . '/includes/app_navbar.php';
     </div>
     <span id="equipmentSearchCount" class="text-muted small"></span>
 </div>
+<form method="post" target="_blank" id="equipmentBulkPdfForm" class="mb-2">
+    <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+        <span class="text-muted small me-1">إجراءات جماعية:</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="equipmentBulkSelectVisible" title="تحديد الصفوف الظاهرة بعد البحث">تحديد المرئي</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="equipmentBulkSelectNone">إلغاء التحديد</button>
+        <button type="submit" formaction="equipment_labels_bulk_pdf.php" class="btn btn-sm btn-success"><i class='bx bx-purchase-tag'></i> تحميل ملصقات PDF</button>
+        <button type="submit" formaction="equipment_barcodes_bulk_pdf.php" class="btn btn-sm btn-outline-primary"><i class='bx bx-barcode'></i> تحميل الباركود PDF</button>
+    </div>
 <div class="table-responsive">
 <table class="table table-striped table-hover align-middle text-center" id="equipmentListTable">
 <thead>
     <tr>
+        <th class="align-middle" style="width:2.75rem;">
+            <input type="checkbox" class="form-check-input" id="equipmentBulkMasterCb" title="تحديد / إلغاء كل الصفوف الظاهرة" aria-label="تحديد كل الصفوف الظاهرة" />
+        </th>
         <th>الصور</th>
         <th>الاسم</th>
         <th>نوع المعدة</th>
@@ -553,6 +564,9 @@ $eqSearchBlob = mb_strtolower(
 );
 ?>
 <tr data-equipment-search="<?= e($eqSearchBlob) ?>">
+    <td class="align-middle">
+        <input type="checkbox" name="equipment_ids[]" value="<?= (int) $eq['id'] ?>" class="form-check-input equipment-bulk-row-cb" aria-label="تحديد المعدة <?= e($eq['name']) ?>" />
+    </td>
     <td>
     <?php if(!empty($eq['image']) && file_exists($uploadDir . $eq['image'])): ?>
         <img src="../assets/images/<?= e($eq['image']) ?>" alt="صورة المعدة" style="max-height:50px; border-radius:5px;" />
@@ -583,11 +597,12 @@ $eqSearchBlob = mb_strtolower(
 </tr>
 <?php endforeach; ?>
 <?php else: ?>
-<tr><td colspan="10">لا توجد معدات مضافة بعد.</td></tr>
+<tr><td colspan="11">لا توجد معدات مضافة بعد.</td></tr>
 <?php endif; ?>
 </tbody>
 </table>
 </div>
+</form>
 <p id="equipmentListNoResults" class="text-center text-muted py-3 d-none">لا توجد معدات تطابق البحث.</p>
 </section>
 
@@ -737,6 +752,74 @@ downloadBarcode.addEventListener('click', () => {
         }
     }
     input.addEventListener('input', filterEquipmentList);
+})();
+
+(function () {
+    const bulkForm = document.getElementById('equipmentBulkPdfForm');
+    const master = document.getElementById('equipmentBulkMasterCb');
+    const btnVisible = document.getElementById('equipmentBulkSelectVisible');
+    const btnNone = document.getElementById('equipmentBulkSelectNone');
+    if (!bulkForm) return;
+
+    function visibleRowCheckboxes() {
+        return Array.from(bulkForm.querySelectorAll('tbody tr[data-equipment-search]:not(.d-none) .equipment-bulk-row-cb'));
+    }
+
+    function allRowCheckboxes() {
+        return Array.from(bulkForm.querySelectorAll('tbody .equipment-bulk-row-cb'));
+    }
+
+    function syncMaster() {
+        if (!master) return;
+        const boxes = visibleRowCheckboxes();
+        if (boxes.length === 0) {
+            master.checked = false;
+            master.indeterminate = false;
+            return;
+        }
+        const n = boxes.filter((c) => c.checked).length;
+        master.checked = n === boxes.length;
+        master.indeterminate = n > 0 && n < boxes.length;
+    }
+
+    bulkForm.addEventListener('change', (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains('equipment-bulk-row-cb')) {
+            syncMaster();
+        }
+    });
+
+    if (master) {
+        master.addEventListener('change', () => {
+            visibleRowCheckboxes().forEach((c) => { c.checked = master.checked; });
+            master.indeterminate = false;
+        });
+    }
+
+    if (btnVisible) {
+        btnVisible.addEventListener('click', () => {
+            visibleRowCheckboxes().forEach((c) => { c.checked = true; });
+            syncMaster();
+        });
+    }
+
+    if (btnNone) {
+        btnNone.addEventListener('click', () => {
+            allRowCheckboxes().forEach((c) => { c.checked = false; });
+            syncMaster();
+        });
+    }
+
+    bulkForm.addEventListener('submit', (e) => {
+        if (!bulkForm.querySelector('input.equipment-bulk-row-cb:checked')) {
+            e.preventDefault();
+            alert('الرجاء تحديد معدة واحدة على الأقل.');
+        }
+    });
+
+    const searchInput = document.getElementById('equipmentListSearch');
+    if (searchInput) {
+        searchInput.addEventListener('input', () => { setTimeout(syncMaster, 0); });
+    }
 })();
 </script>
 
