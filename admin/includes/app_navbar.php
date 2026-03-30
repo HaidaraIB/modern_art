@@ -53,9 +53,10 @@ $navActive = static function (string $key) use ($navbarActive): string {
                 </ul>
                 <div class="app-admin-navbar-end">
                     <span class="navbar-text text-dark">مرحبا، <?= $userName ?></span>
-                    <a href="../logout.php" class="btn btn-outline-danger"><i class='bx bx-power-off'></i> تسجيل خروج</a>
+                    <a href="../logout.php" class="btn btn-outline-danger app-logout-link"><i class='bx bx-power-off'></i> تسجيل خروج</a>
                 </div>
             </div>
         </div>
     </div>
 </nav>
+<script src="../assets/app-global.js" defer></script>

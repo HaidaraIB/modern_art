@@ -40,3 +40,94 @@ button:disabled,
 .form-control:disabled {
     cursor: not-allowed;
 }
+
+/* نافذة تأكيد تسجيل الخروج — RTL، ألوان وأسلوب قريب من البطاقات والجداول */
+.app-logout-modal .app-logout-modal__dialog {
+    max-width: 420px;
+    margin-inline: auto;
+}
+
+.app-logout-modal .app-logout-modal__content {
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.15);
+    border-top: 4px solid #f9cb08;
+}
+
+.app-logout-modal .app-logout-modal__header {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 1.25rem 1.25rem 0.5rem;
+    border-bottom: 0;
+}
+
+.app-logout-modal .app-logout-modal__close {
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0.5rem;
+    opacity: 0.55;
+}
+
+.app-logout-modal .app-logout-modal__close:hover {
+    opacity: 1;
+}
+
+.app-logout-modal .app-logout-modal__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    text-align: right;
+    font-weight: 700;
+    color: #111;
+    font-size: 1.1rem;
+    line-height: 1.45;
+    padding-top: 0.2rem;
+}
+
+.app-logout-modal .app-logout-modal__body {
+    padding: 0.75rem 1.25rem 1rem;
+    text-align: right;
+    color: #333;
+    line-height: 1.6;
+    font-size: 0.95rem;
+}
+
+.app-logout-modal .app-logout-modal__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding: 0.5rem 1.25rem 1.25rem;
+    border-top: 0;
+}
+
+.app-logout-modal .app-logout-modal__btn-cancel {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.45rem 1rem;
+    color: #333;
+    border-color: #adb5bd;
+    background: #fff;
+}
+
+.app-logout-modal .app-logout-modal__btn-cancel:hover {
+    color: #000;
+    border-color: #333;
+    background: #f8f9fa;
+}
+
+.app-logout-modal .app-logout-modal__btn-logout {
+    border-radius: 8px;
+    font-weight: 600;
+    padding: 0.45rem 1rem;
+}
+
+.app-logout-modal .app-logout-modal__btn-logout .bx {
+    vertical-align: -0.1em;
+    margin-inline-end: 0.2rem;
+    font-size: 1.05em;
+}
