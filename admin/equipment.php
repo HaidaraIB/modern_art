@@ -293,6 +293,20 @@ table th {
     font-weight: 700;
     color: black;
 }
+.equipment-ops-cell {
+    white-space: nowrap;
+    vertical-align: middle !important;
+}
+.equipment-ops-cell .equipment-ops-btns {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35rem;
+}
+.equipment-ops-cell .equipment-ops-btns .btn {
+    flex-shrink: 0;
+}
 </style>
 
 <script>
@@ -519,7 +533,6 @@ require __DIR__ . '/includes/app_navbar.php';
         <th>ملاحظات</th>
         <th>QR Code</th>
         <th>تاريخ الإضافة</th>
-        <th>تفاصيل</th>
         <th>عمليات</th>
     </tr>
 </thead>
@@ -559,17 +572,18 @@ $eqSearchBlob = mb_strtolower(
         </button>
     </td>
     <td><?= date('Y-m-d', strtotime($eq['created_at'])) ?></td>
-    <td>
-        <a href="detail_equipment.php?id=<?= $eq['id'] ?>" class="btn btn-sm btn-info" title="التفاصيل"><i class='bx bx-info-circle'></i></a>
-    </td>
-    <td>
-        <a href="?edit=<?= $eq['id'] ?>" class="btn btn-sm btn-warning" title="تعديل"><i class='bx bx-edit'></i></a>
-        <a href="?delete=<?= $eq['id'] ?>" onclick="return confirm('هل أنت متأكد من حذف هذه المعدة؟');" class="btn btn-sm btn-danger" title="حذف"><i class='bx bx-trash'></i></a>
+    <td class="equipment-ops-cell">
+        <div class="equipment-ops-btns">
+            <a href="detail_equipment.php?id=<?= $eq['id'] ?>" class="btn btn-sm btn-info" title="التفاصيل"><i class='bx bx-info-circle'></i></a>
+            <a href="equipment_label_pdf.php?id=<?= (int) $eq['id'] ?>" class="btn btn-sm btn-outline-success" title="تحميل ملصق PDF"><i class='bx bx-purchase-tag'></i></a>
+            <a href="?edit=<?= $eq['id'] ?>" class="btn btn-sm btn-warning" title="تعديل"><i class='bx bx-edit'></i></a>
+            <a href="?delete=<?= $eq['id'] ?>" onclick="return confirm('هل أنت متأكد من حذف هذه المعدة؟');" class="btn btn-sm btn-danger" title="حذف"><i class='bx bx-trash'></i></a>
+        </div>
     </td>
 </tr>
 <?php endforeach; ?>
 <?php else: ?>
-<tr><td colspan="11">لا توجد معدات مضافة بعد.</td></tr>
+<tr><td colspan="10">لا توجد معدات مضافة بعد.</td></tr>
 <?php endif; ?>
 </tbody>
 </table>
