@@ -372,6 +372,7 @@ require __DIR__ . '/includes/app_navbar.php';
                 <span><?= e($eq['name']) ?> (<?= e($eq['serial_number']) ?>)</span>
                 <button type="button" class="btn btn-sm btn-success btnAddEquip" 
                         data-eqid="<?= $eq['id'] ?>" 
+                        data-eqserial="<?= e($eq['serial_number']) ?>"
                         data-eqtext="<?= e($eq['name'] . " (" . $eq['serial_number'] . ")") ?>">
                   إضافة
                 </button>
@@ -558,6 +559,37 @@ require __DIR__ . '/includes/app_navbar.php';
 
   let html5QrcodeScanner = null;
 
+  function normalizeScanCode(raw) {
+    if (raw == null || raw === '') return '';
+    let s = String(raw).trim();
+    if (typeof s.normalize === 'function') {
+      s = s.normalize('NFC');
+    }
+    s = s.replace(/[\u2010-\u2015\u2212]/g, '-');
+    s = s.replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '');
+    return s;
+  }
+
+  function findEquipmentButtonByScan(scanned) {
+    const want = normalizeScanCode(scanned);
+    if (!want) return null;
+    const items = availableEquipmentList.querySelectorAll('.equipment-item');
+    for (const item of items) {
+      const btn = item.querySelector('.btnAddEquip');
+      if (!btn || btn.dataset.eqserial === undefined) continue;
+      if (normalizeScanCode(btn.dataset.eqserial) === want) return btn;
+    }
+    for (const item of items) {
+      const btn = item.querySelector('.btnAddEquip');
+      if (!btn) continue;
+      const blob = (btn.dataset.eqtext || '') + ' ' + (item.textContent || '');
+      if (normalizeScanCode(blob).indexOf(want) !== -1 || blob.indexOf(String(scanned).trim()) !== -1) {
+        return btn;
+      }
+    }
+    return null;
+  }
+
   // فلترة المعدات حسب النوع
   equipmentTypeFilter.addEventListener('change', function() {
     const selectedType = this.value;
@@ -633,19 +665,12 @@ require __DIR__ . '/includes/app_navbar.php';
   }
 
   function addEquipmentBySerial(serial) {
-    const items = availableEquipmentList.querySelectorAll('.equipment-item');
-    let found = false;
-    items.forEach(item => {
-      if (item.textContent.includes(serial) && !found) {
-        const equipId = item.querySelector('button').dataset.eqid;
-        const equipText = item.querySelector('button').dataset.eqtext || item.textContent.trim();
-        addEquipment(equipId, equipText);
-        found = true;
-      }
-    });
-    if (!found) {
-      alert('المعدة بالرقم التسلسلي "' + serial + '" غير موجودة أو غير متوفرة.');
+    const btn = findEquipmentButtonByScan(serial);
+    if (btn) {
+      addEquipment(btn.dataset.eqid, btn.dataset.eqtext);
+      return;
     }
+    alert('المعدة بالرقم التسلسلي "' + serial + '" غير موجودة أو غير متوفرة.');
   }
 
   // إضافة أحداث للأزرار الموجودة

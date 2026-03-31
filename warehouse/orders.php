@@ -434,6 +434,7 @@ table th {
                     <span><?= e($eq['name']) ?> (<?= e($eq['serial_number']) ?>)</span>
                     <button type="button" class="btn btn-sm btn-success btnAddEquip" 
                             data-eqid="<?= $eq['id'] ?>" 
+                            data-eqserial="<?= e($eq['serial_number']) ?>"
                             data-eqtext="<?= e($eq['name'] . " (" . $eq['serial_number'] . ")") ?>">
                       إضافة
                     </button>
@@ -595,6 +596,38 @@ const qrReaderDiv = document.getElementById('qr-reader');
 let html5QrcodeScanner = null;
 let scanning = false;
 
+/** تطبيع نص المسح/QR ليطابق الرقم المخزّن (فراغات، NFC، شرطات يونيكود، أحرف عرض صفرية) */
+function normalizeScanCode(raw) {
+    if (raw == null || raw === '') return '';
+    let s = String(raw).trim();
+    if (typeof s.normalize === 'function') {
+        s = s.normalize('NFC');
+    }
+    s = s.replace(/[\u2010-\u2015\u2212]/g, '-');
+    s = s.replace(/[\u200B-\u200D\uFEFF\u00A0]/g, '');
+    return s;
+}
+
+function findEquipmentButtonByScan(scanned) {
+    const want = normalizeScanCode(scanned);
+    if (!want) return null;
+    const items = availableEquipmentList.querySelectorAll('.equipment-item');
+    for (const item of items) {
+        const btn = item.querySelector('.btnAddEquip');
+        if (!btn || btn.dataset.eqserial === undefined) continue;
+        if (normalizeScanCode(btn.dataset.eqserial) === want) return btn;
+    }
+    for (const item of items) {
+        const btn = item.querySelector('.btnAddEquip');
+        if (!btn) continue;
+        const blob = (btn.dataset.eqtext || '') + ' ' + (item.textContent || '');
+        if (normalizeScanCode(blob).indexOf(want) !== -1 || blob.indexOf(String(scanned).trim()) !== -1) {
+            return btn;
+        }
+    }
+    return null;
+}
+
 // فلترة المعدات حسب النوع
 equipmentTypeFilter.addEventListener('change', function() {
     const selectedType = this.value;
@@ -663,34 +696,18 @@ btnStartCamera.addEventListener('click', () => {
                 
                 html5QrcodeScanner.start(cameraId, { fps: 10, qrbox: 250 },
                 qrCodeMessage => {
-                    let found = false;
-                    const options = [...equipmentIdsHidden.options];
-                    for (let option of options) {
-                        if(option.value === qrCodeMessage) {
-                            found = true;
-                            break;
-                        }
+                    const matched = findEquipmentButtonByScan(qrCodeMessage);
+                    if (!matched) {
+                        alert('المعدة بالرمز الممسوح "' + qrCodeMessage + '" غير موجودة أو غير متوفرة.');
+                        return;
                     }
-                    if(!found){
-                        // البحث في قائمة المعدات المتاحة عن النص
-                        let matched = null;
-                        const allEquipments = [...availableEquipmentList.querySelectorAll('.equipment-item')];
-                        for(let item of allEquipments){
-                            const eqtext = item.textContent || "";
-                            if(eqtext.includes(qrCodeMessage)){
-                                matched = item.querySelector('.btnAddEquip');
-                                break;
-                            }
-                        }
-                        if(matched){
-                            addEquipment(matched.dataset.eqid, matched.dataset.eqtext);
-                            alert('تمت إضافة المعدة: ' + matched.dataset.eqtext);
-                        } else {
-                            alert('المعدة بالرمز الممسوح "' + qrCodeMessage + '" غير موجودة أو غير متوفرة.');
-                        }
-                    } else {
+                    const eqid = String(matched.dataset.eqid);
+                    if ([...equipmentIdsHidden.options].some(o => o.value === eqid)) {
                         alert('المعدة بالرمز الممسوح موجودة بالفعل في القائمة.');
+                        return;
                     }
+                    addEquipment(eqid, matched.dataset.eqtext);
+                    alert('تمت إضافة المعدة: ' + matched.dataset.eqtext);
                 },
                 errorMessage => {}
         ).catch(err => {
@@ -733,21 +750,12 @@ function stopScanning() {
 }
 
 function addEquipmentBySerial(serial) {
-    let found = false;
-    const allEquipments = [...availableEquipmentList.querySelectorAll('.equipment-item')];
-    for(let item of allEquipments) {
-        if(item.textContent.includes(serial)){
-            const btn = item.querySelector('.btnAddEquip');
-            if(btn){
-                addEquipment(btn.dataset.eqid, btn.dataset.eqtext);
-                found = true;
-                break;
-            }
-        }
+    const btn = findEquipmentButtonByScan(serial);
+    if (btn) {
+        addEquipment(btn.dataset.eqid, btn.dataset.eqtext);
+        return;
     }
-    if(!found){
-        alert('المعدة برمز "' + serial + '" غير موجودة أو غير متوفرة.');
-    }
+    alert('المعدة برمز "' + serial + '" غير موجودة أو غير متوفرة.');
 }
 
 // USB Barcode Scanner النص المدخل
