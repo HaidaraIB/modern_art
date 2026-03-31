@@ -1,7 +1,7 @@
 <?php
 /**
  * رسم شريط ملصق معدة واحد على كائن TCPDF.
- * تخطيط LTR: [هامش] [QR] [فجوة صغيرة] [المعدة] [فجوة صغيرة] [الشركة] [فجوة صغيرة] [الشعار] [فراغ كبير حتى الحافة اليمنى]
+ * تخطيط LTR: [هامش] [QR] [فجوة] [المعدة] [فجوة] [الشركة] [فجوة اختيارية] [شعار؟] [فراغ حتى اليمين]
  */
 declare(strict_types=1);
 
@@ -17,7 +17,8 @@ declare(strict_types=1);
  *   equipment_text_col_mm?: float,
  *   company_block_width_mm?: float,
  *   edge_padding_mm?: float,
- *   block_gap_mm?: float
+ *   block_gap_mm?: float,
+ *   show_logo?: bool
  * } $label
  */
 function equipment_label_resolve_logo_path(array $label, string $root): string
@@ -40,6 +41,7 @@ function equipment_label_render_strip(TCPDF $pdf, array $row, array $label, stri
     /** فجوة موحّدة بين QR والمعدة، المعدة والشركة، الشركة والشعار */
     $gap = max(0.4, (float) ($label['block_gap_mm'] ?? 1.2));
     $padV = 0.72;
+    $showLogo = (bool) ($label['show_logo'] ?? true);
 
     $logoW = 11.0;
 
@@ -53,7 +55,7 @@ function equipment_label_render_strip(TCPDF $pdf, array $row, array $label, stri
 
     $equipX = $qrX + $qrSize + $gap;
     $companyTextX = $equipX + $equipTextW + $gap;
-    $logoX = $companyTextX + $companyTextW + $gap;
+    $logoX = $showLogo ? ($companyTextX + $companyTextW + $gap) : 0.0;
 
     $serial = (string) $row['serial_number'];
     $name = (string) $row['name'];
@@ -110,12 +112,15 @@ function equipment_label_render_strip(TCPDF $pdf, array $row, array $label, stri
     $pdf->setXY($equipX, $ySerial);
     $pdf->Cell($equipTextW, $serialH, $serial, 0, 0, 'C', false, '', 0, false, 'T', 'M');
 
-    /* --- عمود الشركة ثم الشعار مباشرة يسار الفراغ الكبير --- */
-    $logoH = min(10.5, $lh - 2.0 * $padV);
-    if ($logoPath !== '' && is_file($logoPath)) {
-        $info = @getimagesize($logoPath);
-        if ($info !== false && ($info[0] ?? 0) > 0) {
-            $logoH = min(($logoW * (float) $info[1]) / (float) $info[0], $lh - 2.0 * $padV);
+    /* --- عمود الشركة ثم (اختياري) الشعار يسار الفراغ الكبير --- */
+    $logoH = 0.0;
+    if ($showLogo) {
+        $logoH = min(10.5, $lh - 2.0 * $padV);
+        if ($logoPath !== '' && is_file($logoPath)) {
+            $info = @getimagesize($logoPath);
+            if ($info !== false && ($info[0] ?? 0) > 0) {
+                $logoH = min(($logoW * (float) $info[1]) / (float) $info[0], $lh - 2.0 * $padV);
+            }
         }
     }
 
@@ -130,10 +135,10 @@ function equipment_label_render_strip(TCPDF $pdf, array $row, array $label, stri
     $hPhone = 2.8;
 
     $textBlockH = $hName + $gapLine + $hTag + $gapLine + $hPhone;
-    $blockHRight = max($textBlockH, $logoH);
+    $blockHRight = $showLogo ? max($textBlockH, $logoH) : $textBlockH;
     $yBand = $y0 + ($lh - $blockHRight) / 2.0;
     $yText = $yBand + ($blockHRight - $textBlockH) / 2.0;
-    $yLogo = $yBand + ($blockHRight - $logoH) / 2.0;
+    $yLogo = $showLogo ? ($yBand + ($blockHRight - $logoH) / 2.0) : 0.0;
 
     $pdf->SetTextColor(38, 38, 38);
 
@@ -187,7 +192,7 @@ function equipment_label_render_strip(TCPDF $pdf, array $row, array $label, stri
 
     $pdf->SetTextColor(0, 0, 0);
 
-    if ($logoPath !== '') {
+    if ($showLogo && $logoPath !== '') {
         try {
             $pdf->Image($logoPath, $logoX, $yLogo, $logoW, 0, '', '', '', false, 300, '', false, false, 0, false, false, false);
         } catch (Throwable $e) {
