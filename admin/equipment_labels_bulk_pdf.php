@@ -65,17 +65,18 @@ if (!is_file($tcpdf)) {
 }
 require_once $tcpdf;
 
-$pageFmt = [144.0, 42.0];
-$m = 2.5;
-
+$pageFmt = [
+    (float) ($label['label_width_mm'] ?? 101.6),
+    (float) ($label['label_height_mm'] ?? 12.954),
+];
 $pdf = new TCPDF('L', 'mm', $pageFmt, true, 'UTF-8', false);
 $pdf->setCreator('Adara');
 $pdf->setAuthor($label['company_name']);
 $pdf->setTitle('ملصقات المعدات');
 $pdf->setPrintHeader(false);
 $pdf->setPrintFooter(false);
-$pdf->SetMargins($m, $m, $m);
-$pdf->SetAutoPageBreak(false);
+$pdf->SetMargins(0, 0, 0);
+$pdf->SetAutoPageBreak(false, 0);
 $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 
 foreach ($rows as $row) {

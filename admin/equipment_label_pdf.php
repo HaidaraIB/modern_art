@@ -39,9 +39,8 @@ if (!is_file($tcpdf)) {
 
 require_once $tcpdf;
 
-$w = 144.0;
-$h = 42.0;
-$m = 2.5;
+$w = (float) ($label['label_width_mm'] ?? 101.6);
+$h = (float) ($label['label_height_mm'] ?? 12.954);
 
 $pdf = new TCPDF('L', 'mm', [$w, $h], true, 'UTF-8', false);
 $pdf->setCreator('Adara');
@@ -49,8 +48,9 @@ $pdf->setAuthor($label['company_name']);
 $pdf->setTitle('ملصق معدة');
 $pdf->setPrintHeader(false);
 $pdf->setPrintFooter(false);
-$pdf->SetMargins($m, $m, $m);
-$pdf->SetAutoPageBreak(false);
+/* صفر: حجم الصفحة = حجم الملصق بالضبط (افتراضي 4″×0.51″ من الإعدادات) */
+$pdf->SetMargins(0, 0, 0);
+$pdf->SetAutoPageBreak(false, 0);
 $pdf->setImageScale(PDF_IMAGE_SCALE_RATIO);
 $pdf->AddPage();
 

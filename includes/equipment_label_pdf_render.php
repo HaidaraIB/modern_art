@@ -1,12 +1,24 @@
 <?php
 /**
- * رسم شريط ملصق معدة واحد على كائن TCPDF (إحداثيات مطلقة من أعلى يسار الشريط).
+ * رسم شريط ملصق معدة واحد على كائن TCPDF.
+ * تخطيط LTR: [هامش] [QR] [فجوة صغيرة] [المعدة] [فجوة صغيرة] [الشركة] [فجوة صغيرة] [الشعار] [فراغ كبير حتى الحافة اليمنى]
  */
 declare(strict_types=1);
 
 /**
  * @param array{name: string, serial_number: string} $row
- * @param array{company_name: string, company_tagline: string, company_phone: string, logo_relative: string} $label
+ * @param array{
+ *   company_name: string,
+ *   company_tagline: string,
+ *   company_phone: string,
+ *   logo_relative: string,
+ *   label_width_mm?: float,
+ *   label_height_mm?: float,
+ *   equipment_text_col_mm?: float,
+ *   company_block_width_mm?: float,
+ *   edge_padding_mm?: float,
+ *   block_gap_mm?: float
+ * } $label
  */
 function equipment_label_resolve_logo_path(array $label, string $root): string
 {
@@ -20,31 +32,36 @@ function equipment_label_resolve_logo_path(array $label, string $root): string
  */
 function equipment_label_render_strip(TCPDF $pdf, array $row, array $label, string $logoPath, float $x0, float $y0): void
 {
-    $lw = 144.0;
-    $lh = 42.0;
-    $margin = 2.5;
+    $lw = (float) ($label['label_width_mm'] ?? 101.6);
+    $lh = (float) ($label['label_height_mm'] ?? 12.954);
+    $equipTextW = (float) ($label['equipment_text_col_mm'] ?? 24.0);
+    $companyTextW = (float) ($label['company_block_width_mm'] ?? 28.0);
+    $padH = max(0.5, (float) ($label['edge_padding_mm'] ?? 2.5));
+    /** فجوة موحّدة بين QR والمعدة، المعدة والشركة، الشركة والشعار */
+    $gap = max(0.4, (float) ($label['block_gap_mm'] ?? 1.2));
+    $padV = 0.72;
 
-    $qrSize = 27.0;
-    $qrX = $x0 + $margin;
-    $qrY = $y0 + ($lh - $qrSize) / 2;
+    $logoW = 11.0;
 
-    $gapQrMid = 4.0;
-    $midX = $qrX + $qrSize + $gapQrMid;
-    $rightZoneX = $x0 + 88.0;
-    $midW = $rightZoneX - $midX - 3.0;
+    $pdf->setRTL(false);
+    $pdf->setCellPaddings(0, 0, 0, 0);
+    $pdf->setCellMargins(0, 0, 0, 0);
 
-    $logoW = 19.0;
-    $logoX = $x0 + $lw - $margin - $logoW;
-    $gapLogoTxt = 2.5;
-    $companyTextX = $rightZoneX;
-    $companyTextW = max(24.0, $logoX - $gapLogoTxt - $companyTextX);
+    $qrSize = min(10.5, $lh - 2.0 * $padV);
+    $qrX = $x0 + $padH;
+    $qrY = $y0 + ($lh - $qrSize) / 2.0;
+
+    $equipX = $qrX + $qrSize + $gap;
+    $companyTextX = $equipX + $equipTextW + $gap;
+    $logoX = $companyTextX + $companyTextW + $gap;
 
     $serial = (string) $row['serial_number'];
     $name = (string) $row['name'];
 
     $pdf->SetDrawColor(0, 0, 0);
-    $pdf->SetLineWidth(0.25);
-    $pdf->Rect($x0 + 0.4, $y0 + 0.4, $lw - 0.8, $lh - 0.8, 'D');
+    $pdf->SetLineWidth(0.2);
+    $rectInset = 0.2;
+    $pdf->Rect($x0 + $rectInset, $y0 + $rectInset, $lw - 2.0 * $rectInset, $lh - 2.0 * $rectInset, 'D');
 
     $style = [
         'border'   => 0,
@@ -55,59 +72,83 @@ function equipment_label_render_strip(TCPDF $pdf, array $row, array $label, stri
     ];
     $pdf->write2DBarcode($serial, 'QRCODE,H', $qrX, $qrY, $qrSize, $qrSize, $style, 'N');
 
-    $pdf->setRTL(false);
+    /* --- عمود المعدة --- */
+    $pdf->SetFont('dejavusans', '', 4.2);
+    $lineName = 1.9;
+    $nameH = $pdf->getStringHeight($equipTextW, $name);
+    if ($nameH > 5.5) {
+        $nameH = 5.5;
+    }
+    $serialH = 3.0;
+    $gapNameSerial = 0.35;
+    $leftBlockH = $nameH + $gapNameSerial + $serialH;
+    $yLeft = $y0 + ($lh - $leftBlockH) / 2.0;
 
-    $pdf->SetFont('dejavusans', '', 9);
-    $nameH = $pdf->getStringHeight($midW, $name);
-    $blockH = $nameH + 2 + 8;
-    $midY = max($y0 + $margin, $y0 + ($lh - $blockH) / 2);
+    $pdf->SetTextColor(0, 0, 0);
+    $pdf->setXY($equipX, $yLeft);
+    $pdf->MultiCell(
+        $equipTextW,
+        $lineName,
+        $name,
+        0,
+        'C',
+        false,
+        0,
+        $equipX,
+        $yLeft,
+        true,
+        0,
+        false,
+        true,
+        0,
+        'T',
+        false
+    );
 
-    $pdf->setXY($midX, $midY);
-    $pdf->MultiCell($midW, 4.2, $name, 0, 'C', false, 1, '', '', true, 0, false, true, 0, 'T', false);
+    $ySerial = $yLeft + $nameH + $gapNameSerial;
+    $pdf->SetFont('dejavusans', 'B', 6.0);
+    $pdf->setXY($equipX, $ySerial);
+    $pdf->Cell($equipTextW, $serialH, $serial, 0, 0, 'C', false, '', 0, false, 'T', 'M');
 
-    $pdf->SetFont('dejavusans', 'B', 12);
-    $pdf->setX($midX);
-    $pdf->Cell($midW, 8, $serial, 0, 1, 'C', false, '', 0, false, 'T', 'M');
-
-    $logoH = 22.0;
+    /* --- عمود الشركة ثم الشعار مباشرة يسار الفراغ الكبير --- */
+    $logoH = min(10.5, $lh - 2.0 * $padV);
     if ($logoPath !== '' && is_file($logoPath)) {
         $info = @getimagesize($logoPath);
         if ($info !== false && ($info[0] ?? 0) > 0) {
-            $logoH = ($logoW * (float) $info[1]) / (float) $info[0];
+            $logoH = min(($logoW * (float) $info[1]) / (float) $info[0], $lh - 2.0 * $padV);
         }
     }
 
-    $gapLine = 0.6;
+    $gapLine = 0.25;
+    $pdf->SetFont('dejavusans', 'B', 4.6);
+    $hName = min($pdf->getStringHeight($companyTextW, $label['company_name']), 2.6);
 
-    $pdf->SetFont('dejavusans', 'B', 9);
-    $hName = $pdf->getStringHeight($companyTextW, $label['company_name']);
+    $pdf->SetFont('dejavusans', '', 3.4);
+    $hTag = min($pdf->getStringHeight($companyTextW, $label['company_tagline']), 2.4);
 
-    $pdf->SetFont('dejavusans', '', 7);
-    $hTag = $pdf->getStringHeight($companyTextW, $label['company_tagline']);
-
-    $pdf->SetFont('dejavusans', 'B', 10.5);
-    $hPhone = 5.2;
+    $pdf->SetFont('dejavusans', 'B', 5.0);
+    $hPhone = 2.8;
 
     $textBlockH = $hName + $gapLine + $hTag + $gapLine + $hPhone;
     $blockHRight = max($textBlockH, $logoH);
-    $yBand = $y0 + ($lh - $blockHRight) / 2;
-    $yText = $yBand + ($blockHRight - $textBlockH) / 2;
-    $yLogo = $yBand + ($blockHRight - $logoH) / 2;
+    $yBand = $y0 + ($lh - $blockHRight) / 2.0;
+    $yText = $yBand + ($blockHRight - $textBlockH) / 2.0;
+    $yLogo = $yBand + ($blockHRight - $logoH) / 2.0;
 
     $pdf->SetTextColor(38, 38, 38);
 
-    $pdf->SetFont('dejavusans', 'B', 9);
+    $pdf->SetFont('dejavusans', 'B', 4.6);
     $pdf->setXY($companyTextX, $yText);
     $pdf->MultiCell(
         $companyTextW,
-        4,
+        2.2,
         $label['company_name'],
         0,
         'C',
         false,
-        1,
-        '',
-        '',
+        0,
+        $companyTextX,
+        $yText,
         true,
         0,
         false,
@@ -117,18 +158,19 @@ function equipment_label_render_strip(TCPDF $pdf, array $row, array $label, stri
         false
     );
 
-    $pdf->setX($companyTextX);
-    $pdf->SetFont('dejavusans', '', 7);
+    $yTag = $yText + $hName + $gapLine;
+    $pdf->SetFont('dejavusans', '', 3.4);
+    $pdf->setXY($companyTextX, $yTag);
     $pdf->MultiCell(
         $companyTextW,
-        3.3,
+        1.7,
         $label['company_tagline'],
         0,
         'C',
         false,
-        1,
-        '',
-        '',
+        0,
+        $companyTextX,
+        $yTag,
         true,
         0,
         false,
@@ -138,9 +180,10 @@ function equipment_label_render_strip(TCPDF $pdf, array $row, array $label, stri
         false
     );
 
-    $pdf->setX($companyTextX);
-    $pdf->SetFont('dejavusans', 'B', 10.5);
-    $pdf->Cell($companyTextW, $hPhone, $label['company_phone'], 0, 1, 'C', false, '', 0, false, 'T', 'M');
+    $yPhone = $yTag + $hTag + $gapLine;
+    $pdf->SetFont('dejavusans', 'B', 5.0);
+    $pdf->setXY($companyTextX, $yPhone);
+    $pdf->Cell($companyTextW, $hPhone, $label['company_phone'], 0, 0, 'C', false, '', 0, false, 'T', 'M');
 
     $pdf->SetTextColor(0, 0, 0);
 
