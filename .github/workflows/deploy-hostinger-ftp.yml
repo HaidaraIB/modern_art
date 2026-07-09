@@ -4,7 +4,14 @@
 #   FTP_SERVER       — FTP hostname (hPanel → Files → FTP Accounts)
 #   FTP_USERNAME     — FTP user
 #   FTP_PASSWORD     — FTP password
-#   FTP_SERVER_DIR   — Remote folder, e.g. /public_html/Adaramodat/ (trailing slash)
+#   FTP_SERVER_DIR   — Path **relative to your FTP account root** (trailing slash)
+#
+# Hostinger FTP accounts are usually jailed to public_html already. Do NOT prefix with
+# public_html again or you get public_html/public_html/... (double nesting).
+#
+# Examples (FTP account directory = public_html):
+#   Site at domain root:     FTP_SERVER_DIR = /
+#   Site in subfolder:       FTP_SERVER_DIR = /modern_art/
 #
 # If Hostinger requires FTPS, add under the deploy step "with:":
 #   protocol: ftps
