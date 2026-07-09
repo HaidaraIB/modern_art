@@ -284,6 +284,16 @@ require __DIR__ . '/includes/app_navbar.php';
     <h1 class="mb-0">لوحة تحكم الإدارة</h1>
 </div>
 
+<div class="alert alert-light border mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div>
+        <strong>الانتقال إلى Gears+</strong>
+        <p class="mb-0 small text-muted">تصدير كل بيانات الاستوديو (قاعدة البيانات + الصور) كملف واحد للاستيراد في النظام الجديد.</p>
+    </div>
+    <a href="export_gears_plus.php" class="btn btn-warning fw-semibold">
+        <i class='bx bx-export'></i> تصدير للنقل إلى Gears+
+    </a>
+</div>
+
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-2">
         <div class="stats-card">

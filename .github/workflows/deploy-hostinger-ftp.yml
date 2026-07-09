@@ -1,0 +1,56 @@
+# Deploy modern_art (PHP) to Hostinger over FTP.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   FTP_SERVER       — FTP hostname (hPanel → Files → FTP Accounts)
+#   FTP_USERNAME     — FTP user
+#   FTP_PASSWORD     — FTP password
+#   FTP_SERVER_DIR   — Remote folder, e.g. /public_html/Adaramodat/ (trailing slash)
+#
+# If Hostinger requires FTPS, add under the deploy step "with:":
+#   protocol: ftps
+#   port: 21
+#
+# config.php is NOT deployed (gitignored + excluded). Create it once on the server with prod DB credentials.
+# User upload folders on the server are excluded so deploys do not overwrite photos.
+
+name: Deploy to Hostinger (FTP)
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    name: Deploy PHP site to Hostinger
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy to Hostinger via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.github/**
+            **/.git*/**
+            config.php
+            .env
+            .env.*
+            **/error_log
+            **/*.log
+            database.sql
+            scripts/seed_dummy_data.php
+            assets/images/**
+            assets/checkout_photos/**
+            warehouse/return_images/**
+            dumps/**
+            *_dump.sql
+            *_local.sql
