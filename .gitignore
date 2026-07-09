@@ -39,4 +39,8 @@ dumps/
 /warehouse/return_images/*
 !/warehouse/return_images/.gitkeep
 
+# phpqrcode runtime cache (regenerated on server; huge — do not deploy)
+/lib/phpqrcode/cache/*
+!/lib/phpqrcode/cache/.gitkeep
+
 *.code-workspace

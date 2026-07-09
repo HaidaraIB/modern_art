@@ -61,3 +61,30 @@ jobs:
             dumps/**
             *_dump.sql
             *_local.sql
+            lib/phpqrcode/cache/**
+            lib/tcpdf/examples/**
+            lib/tcpdf/tools/**
+            lib/phpqrcode/tools/**
+            lib/tcpdf/fonts/dejavu-fonts-ttf-*/
+            lib/tcpdf/fonts/freefont-*/
+            lib/tcpdf/fonts/ae*
+            lib/tcpdf/fonts/cid*
+            lib/tcpdf/fonts/courier*
+            lib/tcpdf/fonts/freemono*
+            lib/tcpdf/fonts/freesans*
+            lib/tcpdf/fonts/freeserif*
+            lib/tcpdf/fonts/pdfa*
+            lib/tcpdf/fonts/times*
+            lib/tcpdf/fonts/symbol.php
+            lib/tcpdf/fonts/zapfdingbats.php
+            lib/tcpdf/fonts/uni2cid*
+            lib/tcpdf/fonts/koz*
+            lib/tcpdf/fonts/msung*
+            lib/tcpdf/fonts/hys*
+            lib/tcpdf/fonts/stsong*
+            lib/tcpdf/fonts/dejavuserif*
+            lib/tcpdf/fonts/dejavusansmono*
+            lib/tcpdf/fonts/dejavusanscondensed*
+            lib/tcpdf/fonts/dejavusansextralight*
+            lib/tcpdf/fonts/dejavusansi*
+            lib/tcpdf/fonts/dejavusansbi*
